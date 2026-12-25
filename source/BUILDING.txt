@@ -1,0 +1,65 @@
+Building Fallout New Vegas Reborn
+=================================
+Cross-compiled on Linux with MinGW-w64 (i686-w64-mingw32-g++, C++17).
+
+Dependencies (./get-deps.sh downloads the first six into deps/; build.sh also
+takes IMGUI, MH, SDL, OGG, VORBIS and ZNG from the environment; SMAA is in
+src/smaa, GamepadMotionHelpers in src/third):
+  Dear ImGui 1.91.9b   https://github.com/ocornut/imgui
+  SDL 3.4.22 (static, i686)  https://github.com/libsdl-org/SDL
+  MinHook (6c159f4)    https://github.com/TsudaKageyu/minhook
+  libogg 1.3.5         https://github.com/xiph/ogg
+  libvorbis 1.3.7      https://github.com/xiph/vorbis
+  zlib-ng 2.3.3        https://github.com/zlib-ng/zlib-ng
+  DXVK 3.2.1           https://github.com/doitsujin/dxvk  (d3d9 only, built
+                       separately; the built d3d9.dll is in
+                       FalloutNVReborn/dxvk)
+  SMAA (71c806a)       https://github.com/iryoku/smaa  (MIT)
+  GamepadMotionHelpers https://github.com/JibbSmart/GamepadMotionHelpers  (MIT)
+
+Run ./get-deps.sh, then ./build.sh. It writes out/d3d9.dll. SDL 3 has no
+ready-made static library for MinGW, so get-deps.sh builds it from its source
+and also needs cmake and ninja.
+
+The release's FalloutNVReborn/cache holds the mod's shaders compiled by
+d3dcompiler_47 on Windows, named by a hash of their source: a changed shader
+gets a new name and is compiled at the first start, TAA's in the background.
+
+tools/fixes makes FalloutNVReborn/fixes.bin (Python 3, FALLOUTNV = the game's
+folder): python3 pack.py fixes.bin. Each fix in fixes/*.py names the record,
+what is wrong now and what it becomes; it is refused when the data are not as
+it says. tools/world found the holes in the land, the things in the air and
+the mistakes in the walking paths, from the shapes of the models (rt.cpp is a
+small ray tracer: g++ -O3 -shared -fPIC -o librt3.so rt.cpp). keep.py leaves
+out what may hang on purpose. The results are in tools/fixes/fixes/world.
+tools/purge works out how many arguments each of the program's calls through a
+table takes off the stack (for the Crash Guard). tools/buttons draws the
+PlayStation and Nintendo button pictures.
+
+
+The game
+--------
+FalloutNV.exe 1.4.0.525 (base 0x400000, never moved). The mod looks at the
+bytes of each place before it hooks or changes it, and leaves out (with a line
+in the log) what does not match. No file of the game is changed.
+
+The mod grew out of Fallout 3 GOTY Edition Reborn, whose engine is a close
+relative: the source has the same files, and most of what is said in that
+project's BUILDING.txt holds here, too. Each place in the program is explained
+where the source uses it, with its address. fnv_decomp and f3_decomp by
+momusdigital (decompilations of both games) were read to find and understand
+those places; nothing was copied from them.
+
+
+Tests
+-----
+With [Debug] dbgRemote=1 in FalloutNVReborn.ini (or test.ini next to it) the
+mod reads commands from FalloutNVReborn/cmd.txt and answers in out.txt:
+  matrix [page] [live]   every value of every setting, measured on the picture
+  stress <minutes> <seed>   settings, places, menus, saves, turning and walking
+                         by chance; stress.txt says what came last
+  bench <seconds> <places>  one full turn at each place
+  ghost <name> <x y w h>  the picture of a moment in motion and the true one of
+                         the same moment (64 places in the pixel)
+  walk, jump, fps, gpu, shot, set <setting> <value>, con <console command> ...
+Without that setting none of it runs.

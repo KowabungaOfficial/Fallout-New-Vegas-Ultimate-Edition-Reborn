@@ -1,0 +1,109 @@
+Fallout New Vegas Reborn 1.02: fixes in the game's data
+=======================================================
+
+Mistakes in the places and texts of Fallout: New Vegas and its add-ons, put
+right while the game reads its files. 3526 records are changed, in memory
+only: no plugin, no file is touched, and a record that another mod brings its
+own version of is left to that mod. fixData=0 in FalloutNVReborn.ini turns all
+of it off.
+
+Nothing is added and no cut content is brought back.
+
+World
+-----
+  - 351 things that stood twice at exactly the same place, one inside the other
+    (walls, rocks, rubble, clutter, furniture), are there once
+  - The land has no cracks any more where two squares of it did not meet: 6
+    corners in 5 squares of the Mojave and the Strip
+  - 1326 things that hung in the air stand on the ground, the floor or the
+    table: 376 pieces of clutter, 81 cars, barrels and other loose things, 127
+    chairs, benches and beds, 125 boxes and lockers, 617 papers, trees, rocks
+    and other fixed things
+  - 45 things to pick up that lay under the ground or inside a table can be
+    seen and taken
+  - 884 rocks and boulders whose open underside could be seen hanging over the
+    ground sink into it by 7 to 26 units (a tenth of a person to a third), the
+    big one beside the utility pole in Goodsprings first of all
+  - The Strip: a sheet of water lay far under the ground, as wide as the land
+    around the town. It was drawn with every picture, although nobody can ever
+    see it. It is left out
+
+Paths
+-----
+  - People walk across 31 places where two pieces of the walking paths touched
+    and did not know each other
+  - 354 links between the walking paths of neighboring places that were
+    missing, most of them where squares of the Mojave meet
+  - 196 links in the walking paths that led to pieces that do not exist, or back
+    to the wrong one
+
+Text
+----
+  - Spelling and grammar in 102 subtitles, names, notes, terminals and messages
+
+Quests and rules
+----------------
+  - A new game: the clock said 11 at night when Doc Mitchell wakes you, with the
+    morning light in his windows. Now it is 7 in the morning
+  - Old World Blues: enemies went on appearing in the Big MT only until the way
+    into the Forbidden Zone was cleared: the place where some of them came from
+    was deleted while the script still waited for its answer
+  - Gun Runners' Arsenal: 48 kinds of deathclaws did not count for the
+    challenge Deathclaw Pro Hunter
+  - 232 kinds of geckos, mantises, super mutants, yao guai and dogs could not
+    swim, although they have the movements for it
+  - In Shining Armor (Dead Money) never did anything: the perk asked for a kind
+    of weapon that does not exist, and asked the attacker for it, not his
+    weapon. The part for reflecting eyewear was in a second perk that nobody
+    gave you
+  - Fight the Power! (Honest Hearts) and Marked (Lonesome Road) never protected
+    you: the perks looked for the armor and for the face on the attacker's
+    weapon. Marked also gave ten per cent more of nothing, now it is a tenth of
+    your own Damage Threshold, and its text says so
+  - Weapons that a perk's text covers did not count for it. Laser Commander:
+    Recharger Rifle, Recharger Pistol, the Van Graffs' laser rifle, the missing
+    laser pistol. The Professional: That Gun, Police Pistol, Flare Gun, the
+    missing laser pistol. Old Vaquero: That Gun. Cowboy: the Cosmic Knife in
+    its three kinds, the Time Bomb (High Yield). Loose Cannon: the Throwing
+    Knife Spear. Grunt: both grenade rifles of Lonesome Road, the Assault
+    Carbine and the Bozar of Gun Runners' Arsenal. And Demolition Charges light
+    gas like other explosives
+
+Engine
+------
+  - What raises or lowers a creature's resistance and threshold counted twice
+  - People in a fight waited the time of other chems between two stimpaks, not
+    the one the game has for stimpaks
+  - The sign of a broken weapon in the HUD flickered with every picture
+  - Roulette: bets on several numbers lost when the ball fell on their 0; red,
+    even and a column won on 0, black, odd and a column on 00
+  - Medicine and Survival no longer raise what harms you, chem perks no longer
+    lengthen food and drink, perks through companions count once, a missing
+    point of skill counts 1%, as the game's data says, not 2.5%
+  - Challenges count what you do, not what others do
+  - Hits in VATS with the Gauss Rifle, the Tesla Cannon, the Plasma Caster and
+    the Arc Welder count in full: head, critical and all
+  - The Damage Threshold in the Pip-Boy no longer depends on the weapon in your
+    own hand
+  - How fast you reload and draw follows Agility and perks at once
+  - Explosions hurt creatures that have come back to life
+  - More are in README.txt
+
+Not in here
+-----------
+This is not everything that is wrong in New Vegas. The land, the things in the
+air or in the ground and the walking paths were searched by calculation, from
+the shapes of the models, and only what is certain was changed: a thing that
+leans on a wall, hangs from a wire or lies half in a heap stays where it is,
+and paths are linked, not drawn anew.
+Of quests, conversations and perks only the ones above are covered. YUP
+(Yukichigai Unofficial Patch), a plugin made by hand over years, has many more,
+and records that a plugin brings along are left alone by this mod.
+
+Where the hints came from
+-------------------------
+Every one of these was checked in the game's own code or data and written anew.
+Hints to some of them came from the descriptions of YUP, JohnnyGuitar NVSE, JIP
+LN NVSE, kNVSE, lStewieAl's Tweaks, psycho, FNV Grass Stutter Fix, Save
+Thumbnail Crash Fix, Mod Limit Fix, Gauss Impact Fix, Reload Animation Fix and
+other mods on Nexus, and from the Fallout wikis. Thanks to their authors.
