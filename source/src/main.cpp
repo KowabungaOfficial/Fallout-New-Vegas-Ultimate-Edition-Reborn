@@ -1,4 +1,4 @@
-// Fallout New Vegas Reborn - d3d9.dll proxy entry point
+// Fallout New Vegas Ultimate Edition Reborn - d3d9.dll proxy entry point
 #include "common.h"
 #include <stdio.h>
 #include <stdarg.h>

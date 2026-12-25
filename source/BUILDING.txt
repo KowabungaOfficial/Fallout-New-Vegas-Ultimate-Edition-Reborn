@@ -1,5 +1,5 @@
-Building Fallout New Vegas Reborn
-=================================
+Building Fallout New Vegas Ultimate Edition Reborn
+==================================================
 Cross-compiled on Linux with MinGW-w64 (i686-w64-mingw32-g++, C++17).
 
 Dependencies (./get-deps.sh downloads the first six into deps/; build.sh also

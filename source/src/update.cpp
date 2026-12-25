@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <map>
 #include <string.h>
-#define NVR_REPO L"KowabungaOfficial/Fallout-New-Vegas-Reborn"
+#define NVR_REPO L"KowabungaOfficial/Fallout-New-Vegas-Ultimate-Edition-Reborn"
 void MenuNote(const char* text, int ms);
 namespace {
 enum { IDLE, ASKING, FOUND, NOTHING, WANTED, LOADING, READY, FAILED };
@@ -30,8 +30,8 @@ bool Fetch(const std::wstring& url, std::vector<uint8_t>& out, size_t most, vola
     static Net w; out.clear(); if (!w.ok()) { s_why = "winhttp.dll is not there"; return false; }
     URL_COMPONENTS u = {}; u.dwStructSize = sizeof u; wchar_t host[256] = L"", path[2048] = L""; u.lpszHostName = host; u.dwHostNameLength = 256; u.lpszUrlPath = path; u.dwUrlPathLength = 2048;
     if (!w.CrackUrl(url.c_str(), 0, 0, &u) || u.nScheme != INTERNET_SCHEME_HTTPS) { s_why = "not an https address"; return false; }
-    bool ok = false; HINTERNET s = w.Open(L"FalloutNewVegasReborn/" NVR_VERSION_W, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
-    if (!s) s = w.Open(L"FalloutNewVegasReborn/" NVR_VERSION_W, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    bool ok = false; HINTERNET s = w.Open(L"FalloutNewVegasUltimateEditionReborn/" NVR_VERSION_W, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!s) s = w.Open(L"FalloutNewVegasUltimateEditionReborn/" NVR_VERSION_W, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (s) w.SetTimeouts(s, 8000, 8000, 15000, 30000);
     HINTERNET c = s ? w.Connect(s, host, u.nPort, 0) : nullptr, r = c ? w.OpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : nullptr;
     if (r && w.SendRequest(r, L"Accept: application/vnd.github+json, application/octet-stream\r\n", (DWORD)-1, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) && w.ReceiveResponse(r, nullptr)) {

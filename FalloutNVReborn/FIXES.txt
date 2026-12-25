@@ -1,5 +1,5 @@
-Fallout New Vegas Reborn 1.02: fixes in the game's data
-=======================================================
+Fallout New Vegas Ultimate Edition Reborn 1.02: fixes in the game's data
+========================================================================
 
 Mistakes in the places and texts of Fallout: New Vegas and its add-ons, put
 right while the game reads its files. 3526 records are changed, in memory

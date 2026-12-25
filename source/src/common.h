@@ -1,4 +1,4 @@
-// Fallout New Vegas Reborn - shared declarations
+// Fallout New Vegas Ultimate Edition Reborn - shared declarations
 #pragma once
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-#define NVR_NAME    "Fallout New Vegas Reborn"
+#define NVR_NAME    "Fallout New Vegas Ultimate Edition Reborn"
 #define NVR_VERSION "1.02"
 #define NVR_VERSION_W L"1.02"
 

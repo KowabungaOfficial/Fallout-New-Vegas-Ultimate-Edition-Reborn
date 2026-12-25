@@ -1,4 +1,4 @@
-# Fallout New Vegas Reborn
+# Fallout New Vegas Ultimate Edition Reborn
 
 Fallout: New Vegas (GOG, Ultimate Edition, 1.4.0.525) on modern PCs: Vulkan through DXVK, 4K, 8K and ultrawide, 30 to 240 fps and more at the right game speed, a FOV slider up to 120, render scale, a new TAA, Temporal SMAA, SMAA and the game's MSAA, ambient occlusion, contact shadows, sharper and further shadows, longer draw distances, one switch for every effect, sprinting, a loot list, a photo mode, eight new pages inside the game's own Settings menu, support for almost every controller with button prompts to match and gyro aiming, backups of the last five saves, an update check that asks first, and fixes for its crashes, its stutter and 3,526 records of its world, perks and texts.
 
@@ -96,4 +96,4 @@ Credits
 - [fnv_decomp](https://github.com/momusdigital/fnv_decomp) and f3_decomp by momusdigital were read to understand the engine.
 - Hints to some of the bugs came from the descriptions of YUP (Yukichigai and others), JohnnyGuitar NVSE (carxt), JIP LN NVSE (jazzisparis), kNVSE (korri123), lStewieAl's Tweaks, psycho (acidpointer), FNV Grass Stutter Fix (mrfury97), Save Thumbnail Crash Fix (WhiteHawk648), Mod Limit Fix (iranrmrf, WallSoGB), Gauss Impact Fix (migck), Reload Animation Fix (aitch-zed) and other mods on Nexus, and from the Fallout wikis. Each was checked in the game's own code or data and written anew; none of their files or code is in here.
 
-Fallout New Vegas Reborn is released under the MIT licence. Fallout: New Vegas is © Bethesda Softworks and Obsidian Entertainment.
+Fallout New Vegas Ultimate Edition Reborn is released under the MIT licence. Fallout: New Vegas is © Bethesda Softworks and Obsidian Entertainment.

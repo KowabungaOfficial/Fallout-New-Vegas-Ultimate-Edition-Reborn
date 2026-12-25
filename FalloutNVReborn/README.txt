@@ -1,5 +1,5 @@
-Fallout New Vegas Reborn 1.02
-=============================
+Fallout New Vegas Ultimate Edition Reborn 1.02
+==============================================
 
 Modern PC fixes and options for Fallout: New Vegas (GOG, Ultimate Edition,
 version 1.4.0.525).
@@ -29,8 +29,9 @@ UNINSTALL
 UPDATES
 -------
 A few seconds after the start the mod asks GitHub's list of releases whether
-there is a newer version (github.com/KowabungaOfficial/Fallout-New-Vegas-
-Reborn). Nothing else is sent. When there is one, the main menu asks once:
+there is a newer version
+(github.com/KowabungaOfficial/Fallout-New-Vegas-Ultimate-Edition-Reborn).
+Nothing else is sent. When there is one, the main menu asks once:
 
   Update Available (1.02 -> 1.03)
   Would you like to download and install the latest update?
