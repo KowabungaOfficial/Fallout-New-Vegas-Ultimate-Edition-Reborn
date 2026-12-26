@@ -96,7 +96,7 @@ static void Build() {
     Steps("Pip-Boy FOV", PG_CAMERA, F(fovPipboy), 41.f, 80.f, 3.f, "%.0f", 1);
     OnOff("Head Bob", PG_CAMERA, I(headBob)); OnOff("Weapon Sway", PG_CAMERA, I(weaponSway));
     OnOff("Idle Camera", PG_CAMERA, I(idleCamera));
-    Add("Wide Screen HUD", PG_CAMERA, I(hudEdges), true, {0, 1}, {"Centered", "Edges"}); Add("HUD Text", PG_CAMERA, I(hudSmooth), false, {0, 1}, {"Original", "Smooth"});
+    Add("Wide Screen HUD", PG_CAMERA, I(hudEdges), true, {0, 1}, {"Centered", "Edges"});
     OnOff("Skip Title Cards", PG_CAMERA, I(skipIntro)); OnOff("Skip Launcher", PG_CAMERA, I(skipLauncher)); OnOff("Save Backups", PG_CAMERA, I(saveBackups)); OnOff("Crash Guard", PG_CAMERA, I(crashGuard));
     OnOff("Mouse Acceleration", PG_CAMERA, I(mouseAccel), true);
     OnOff("Full Radio Volume", 0x20, I(fixAudio));                 // on the game's own Audio page

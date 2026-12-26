@@ -118,9 +118,8 @@ Picture
   - Overall Look: one switch between the game's original look and the mod's
 
 Menus
-  - The letters and signs of all menus are drawn smooth at the screen's
-    resolution. The HUD you see while playing is the game's own, pixel for
-    pixel; HUD Text (Camera page) smooths it as well
+  - The letters and signs of the menus and the HUD are the game's own, drawn
+    the way the game draws them. The mod does not upscale them
   - The pages of the Pip-Boy and the terminals have as many pixels as the
     screen is wide instead of 1280, and the local map is drawn four times as
     fine
@@ -377,8 +376,7 @@ LICENCES
 The mod is released under the MIT licence. It contains DXVK (zlib licence), SDL
 3 (zlib), MinHook (BSD 2-clause), Dear ImGui (MIT), SMAA (MIT), libogg and
 libvorbis (BSD 3-clause), zlib-ng (zlib), the sharpening of FidelityFX CAS
-(MIT), the upscaling of FidelityFX FSR 1 (MIT), GamepadMotionHelpers (MIT) and
-the controller layouts of SDL_GameControllerDB (zlib). Their licences are in
-the licenses folder.
+(MIT), GamepadMotionHelpers (MIT) and the controller layouts of
+SDL_GameControllerDB (zlib). Their licences are in the licenses folder.
 
 Fallout: New Vegas is (c) Bethesda Softworks and Obsidian Entertainment.

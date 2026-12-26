@@ -670,7 +670,7 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "taarate") { extern int g_taaRate; is >> g_taaRate; }
     else if (c == "cutoff") { extern int g_cutOff; is >> g_cutOff; }
     else if (c == "cuts") { extern int g_cutDraws; g_cutDraws = 0; Sleep(1000); fprintf(f, "draws with clean edges in a second: %d\n", g_cutDraws); }
-    else if (c == "tileoff") { extern int g_tileOff; is >> g_tileOff; }      // 1 letters and signs as the game stretches them, 2 the Pip-Boy's glow
+    else if (c == "glowoff") { extern int g_glowOff; is >> g_glowOff; }      // 1 the Pip-Boy's glow as the game draws it
     else if (c == "oldpip") { extern bool g_dbgSmallPip; void MenuPictureSize(int); extern int g_bbW; int n = 0; is >> n; g_dbgSmallPip = n; MenuPictureSize(g_bbW); }
     else if (c == "mist") { void MistReport(FILE*); MistReport(f); }
     else if (c == "anim") { void AnimCommand(FILE*, int, const std::string&); int ms = 3000; std::string n; is >> ms >> n; AnimCommand(f, ms, n); }     // anim <ms> [file]: how often everybody near is drawn in a new pose
