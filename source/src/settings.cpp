@@ -19,7 +19,7 @@ static const Field kFields[] = {
     FI("Graphics", distGrass), FI("Graphics", distLights), FI("Graphics", grassDensity),
     FI("Graphics", decals), FI("Graphics", water), FI("Shadows", shadows),
     FI("Shadows", shadowRes), FI("Shadows", shadowCount), FI("Shadows", shadowDist), FI("Shadows", shadowSoft),
-    FI("Shadows", canopy), FI("Shadows", ao), FF("Shadows", aoStrength), FI("Shadows", contact), FI("Shadows", selfShadow), FI("Effects", motionBlur),
+    FI("Shadows", canopy), FI("Shadows", ao), FF("Shadows", aoStrength), FI("Shadows", selfShadow), FI("Effects", motionBlur),
     FI("Effects", dof), FI("Effects", bloom), FI("Effects", sunbeams), FI("Effects", heat),
     FI("Effects", radialBlur), FI("Effects", drinkBlur), FI("Effects", colorGrade), FI("Effects", eyeAdapt), FI("Effects", fog), FI("Effects", fogIndoors), FI("Effects", lightShafts), FI("Effects", lampGlow), FI("Effects", tint),
     FI("Effects", sunGlare), FI("Effects", screenBlood), FF("Effects", shine), FF("Effects", highlights), FF("Effects", sharpen),
@@ -82,7 +82,7 @@ void SettingsLoad() {
         }
     }
     Keep(s.renderScale, 50, 200); Keep(s.aaMode, 0, 11); Keep(s.taaSharp, 0.f, 1.f); Keep(s.fov, 50.f, 120.f); Keep(s.fovWeapon, 40.f, 90.f); Keep(s.fovPipboy, 41.f, 80.f);
-    Keep(s.displayMode, 0, 2); Keep(s.aspect, 0, 5); Keep(s.gyro, 0, 2); Keep(s.gyroSpace, 0, 3); Keep(s.gyroSpeed, 0.1f, 10.f); Keep(s.shadowRes, 512, 4096); Keep(s.vibration, 0.f, 2.f); Keep(s.fpsCap, 0, 1000); Keep(s.sprintSpeed, 1.1f, 2.f); Keep(s.autosave, 0, 120); Keep(s.shoulder, 0, 3); Keep(s.contact, 0, 2); Keep(s.gyro, 0, 2); Keep(s.gyroSpeed, 0.1f, 20.f); Keep(s.sprint, 0, 2);
+    Keep(s.displayMode, 0, 2); Keep(s.aspect, 0, 5); Keep(s.gyro, 0, 2); Keep(s.gyroSpace, 0, 3); Keep(s.gyroSpeed, 0.1f, 10.f); Keep(s.shadowRes, 512, 4096); Keep(s.vibration, 0.f, 2.f); Keep(s.fpsCap, 0, 1000); Keep(s.sprintSpeed, 1.1f, 2.f); Keep(s.autosave, 0, 120); Keep(s.shoulder, 0, 3); Keep(s.gyro, 0, 2); Keep(s.gyroSpeed, 0.1f, 20.f); Keep(s.sprint, 0, 2);
     for (int* v : {&s.distObjects, &s.distActors, &s.distItems, &s.distLand, &s.distTrees, &s.distGrass, &s.distLights}) Keep(*v, 0, 2);
     g_cfg = s;
     // the picture: what is shown, and what the game renders at
@@ -117,7 +117,7 @@ static void Look(Settings& s, int v) {
     s.distObjects = s.distActors = s.distItems = s.distLand = s.distTrees = s.distGrass = s.distLights = m ? 2 : 0;
     s.grassDensity = m ? d.grassDensity : 0; s.decals = m ? d.decals : 0; s.water = m ? d.water : 0; s.selfShadow = m ? d.selfShadow : 0;
     s.shadows = 1; s.shadowRes = m ? d.shadowRes : 1024; s.shadowCount = m ? d.shadowCount : 0; s.shadowDist = m ? d.shadowDist : 0; s.shadowSoft = m; s.canopy = 1;
-    s.ao = m ? d.ao : 0; s.aoStrength = d.aoStrength; s.contact = m ? d.contact : 0;
+    s.ao = m ? d.ao : 0; s.aoStrength = d.aoStrength;
     s.motionBlur = s.dof = s.bloom = s.heat = s.radialBlur = s.drinkBlur = s.colorGrade = s.eyeAdapt = s.fog = s.fogIndoors = s.lightShafts = s.lampGlow = s.tint = s.sunGlare = s.screenBlood = 1; s.sunbeams = 0;
     s.sharpen = 0.f; s.vignetteOn = s.chromaOn = s.grainOn = s.halo = s.flare = s.lensDirt = s.lensBend = 0; s.dither = 1;
     s.brightness = 0.f; s.contrast = s.saturation = s.gamma = 1.f; s.vibrance = s.temperature = 0.f; s.shine = m ? d.shine : 1.f; s.highlights = m ? d.highlights : 0.f;

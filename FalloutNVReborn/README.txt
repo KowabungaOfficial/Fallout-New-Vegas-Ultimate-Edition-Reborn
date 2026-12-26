@@ -120,11 +120,10 @@ Picture
   - Shadows of up to 4096 with smoother edges, further, and for more people,
     with self-shadows and shadows of tree tops. On Radeon cards they get the
     32-bit shadow map the engine gave to GeForce cards only
-  - Ambient occlusion (new to this game)
-  - Contact shadows (Shadows page, new to this game): by day, stones,
-    poles and walls throw small shadows on what is right next to them
-  - Plants take no part in these two: grass, bushes, yuccas and leaves neither
-    throw such shadows nor get any
+  - Ambient occlusion (Shadows page, new to this game): corners, and the ground
+    right next to things, are a little darker. Of plants only the foot gets it,
+    and the ground around it, smoothed over the whole plant so that nothing
+    flickers between the blades
   - Overall Look: one switch between the game's original look and the mod's
 
 Menus
@@ -224,14 +223,12 @@ Fixes
     he is in the air, and let the shadows of small animals reach 80 units, less
     than they leap. All three are put right, for everyone who leaps, flies or
     is thrown
-  - People and animals throw contact shadows but get none: on the back of the
-    neck, on arms and shoulders they made dark patches with corners that
-    jumped with every step. They keep their ambient occlusion
-  - Ambient occlusion and contact shadows were missing with MSAA in third
-    person
-  - Whenever the game saved, one picture flashed without ambient occlusion,
-    contact shadows and sunbeams: the game draws the world twice for it, and
-    they went onto the first
+  - The contact shadows of 1.02 and 1.03 are gone: they made black patches in
+    the grass that flickered with every step
+  - Ambient occlusion was missing with MSAA in third person
+  - Whenever the game saved, one picture flashed without ambient occlusion and
+    sunbeams: the game draws the world twice for it, and they went onto the
+    first
   - The colors of noon came at one stroke at sunrise, were gone at noon and
     back at sunset: the two halves of the day had changed places. The sun's
     glare had the picture of the sun itself
@@ -365,8 +362,8 @@ NOT IN THIS GAME
 KNOWN LIMITS
 ------------
   - The engine has shadows of people and creatures and of some lamps, not of
-    houses and hills by the sun. Contact shadows and ambient occlusion fill
-    part of that gap; the sun's light still goes through walls far away
+    houses and hills by the sun. Ambient occlusion fills a small part of that
+    gap; the sun's light still goes through walls far away
   - Graphics cards count MSAA by the pixel: 8x at 4K costs a lot
   - Picture page: any of its effects costs about 1.2 ms of the graphics card's
     time at 3840x2160 (none when all are off)

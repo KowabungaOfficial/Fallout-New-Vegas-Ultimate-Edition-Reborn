@@ -120,8 +120,8 @@ typedef HRESULT (WINAPI* SetSamp_t)(IDirect3DDevice9*, DWORD, D3DSAMPLERSTATETYP
 struct Samp { DWORD mn, mp, an, bi; };                          // smaller sizes: filter, blending, anisotropy, bias
 static Samp s_sWant[16], s_sNow[16]; static bool s_sFull = false;
 void SamplersReset();
-static void TurnedReset(); static bool s_marking = false;       // people are being marked
-void SamplersReset() { TurnedReset(); s_marking = false; for (int i = 0; i < 16; ++i) s_sWant[i] = s_sNow[i] = {D3DTEXF_POINT, D3DTEXF_NONE, 1, 0}; s_sFull = false; }
+static void TurnedReset();
+void SamplersReset() { TurnedReset(); for (int i = 0; i < 16; ++i) s_sWant[i] = s_sNow[i] = {D3DTEXF_POINT, D3DTEXF_NONE, 1, 0}; s_sFull = false; }
 static void SampPut(IDirect3DDevice9* d, DWORD i) {
     Samp w = s_sWant[i], &n = s_sNow[i];
     if (s_sFull && w.mp != D3DTEXF_NONE && w.mn >= D3DTEXF_LINEAR && w.mn <= D3DTEXF_ANISOTROPIC) {
@@ -223,13 +223,7 @@ void TurnedCamera(IDirect3DDevice9* d, const float* fr) {
     if (s_tNow) TurnedConst(d);
 }
 static bool s_aTest = false;
-// People and animals are marked in the scene's fourth channel while they are drawn: the contact shadows leave them out (scene.cpp). For that they are
-// "blended" with nothing: the colours as they are, the fourth channel times 0. What the game had set is put back after them, or when it sets one of these.
-static const D3DRENDERSTATETYPE kMark[] = {D3DRS_ALPHABLENDENABLE, D3DRS_SRCBLEND, D3DRS_DESTBLEND, D3DRS_BLENDOP, D3DRS_SEPARATEALPHABLENDENABLE, D3DRS_SRCBLENDALPHA, D3DRS_DESTBLENDALPHA, D3DRS_BLENDOPALPHA, D3DRS_COLORWRITEENABLE};
-static const DWORD kMarkTo[] = {TRUE, D3DBLEND_ONE, D3DBLEND_ZERO, D3DBLENDOP_ADD, TRUE, D3DBLEND_ZERO, D3DBLEND_ZERO, D3DBLENDOP_ADD, 15}; static DWORD s_markWas[9];
-static void MarkEnd(IDirect3DDevice9* d) { if (!s_marking) return; s_marking = false; for (int i = 8; i >= 0; --i) if (s_markWas[i] != kMarkTo[i]) o_SetRS(d, kMark[i], s_markWas[i]); }
 static HRESULT WINAPI Hk_SetRS(IDirect3DDevice9* d, D3DRENDERSTATETYPE t, DWORD v) {
-    if (s_marking && !g_modDraw) for (D3DRENDERSTATETYPE m : kMark) if (t == m) { MarkEnd(d); break; }
     if (!g_modDraw) {
         if (t == D3DRS_ZFUNC) { s_zf = v; if (s_tNow) v = TurnFunc(v); }
         else if (t == D3DRS_DEPTHBIAS) { s_bias = v; if (s_tNow) v = Minus(v); }
@@ -312,7 +306,6 @@ static HRESULT WINAPI Hk_SetView(IDirect3DDevice9* d, const D3DVIEWPORT9* v) {
 static HRESULT WINAPI Hk_Clear(IDirect3DDevice9* d, DWORD n, const D3DRECT* r, DWORD f, D3DCOLOR c, float z, DWORD st) {
     if (s_list == 2 && !g_modDraw) { char b[100]; snprintf(b, sizeof(b), "clear flags %lu color %08lx z %.2f", f, c, z); ListLine(b); }
     if (!g_modDraw && SceneClear(d, f)) { D3DVIEWPORT9 v; if (SUCCEEDED(d->GetViewport(&v))) { v.MinZ = s_tNow ? 0.5f : 0.f; v.MaxZ = s_tNow ? 1.f : 0.5f; o_SetView(d, &v); } return D3D_OK; }
-    if (!g_modDraw && g_mainRt && (f & D3DCLEAR_TARGET)) c |= 0xff000000;      // nobody is there yet
     if (!g_modDraw && (f & D3DCLEAR_ZBUFFER)) { if (g_stage == ST_DONE) { s_tOver = true; TurnedNow(d); } if (s_tNow) z = 1.f - z; }
     return o_Clear(d, n, r, f, c, z, st);
 }
@@ -345,10 +338,22 @@ float4 cE : register(c30);       // the place's colours, its tint
 sampler2D sZ : register(s8);     // the scene's depth
 sampler2D sAo : register(s9);    // occlusion, distance (half size)
 float4 cP : register(c40);       // w, h, 1/w, 1/h of the occlusion picture
-float4 cQ : register(c41);       // are there plants it knows nothing of, -, near * far, far
+float4 cQ : register(c41);       // are there plants it knows nothing of, have they a part of their own, near * far, far
 float4 cR : register(c42);       // far - near, strength
 float4 cG : register(c43);       // the world's fog: near, range, power
 float4 cU : register(c44);       // the screen's part of the depth picture
+sampler2D sPl : register(s10);   // the plants' part (a quarter of the size)
+float4 cW : register(c45);       // w, h, 1/w, 1/h of it
+float4 cV : register(c46);       // how far apart things may be: near by, more for each unit away
+float Plants(float2 uv, float z) {
+    float2 p = uv * cW.xy - 0.5, b = floor(p), f = p - b, sum = 0; float k = 1.0 / (cV.x + z * cV.y);
+    static const float2 kO[4] = {float2(0.5, 0.5), float2(1.5, 0.5), float2(0.5, 1.5), float2(1.5, 1.5)};
+    [unroll] for (int i = 0; i < 4; ++i) {
+        float3 t = tex2Dlod(sPl, float4((b + kO[i]) * cW.zw, 0, 0)).rgb; float2 w = lerp(1 - f, f, kO[i] - 0.5);
+        sum += t.rg * ((w.x * w.y + 0.01) * saturate(1.5 - abs(t.b - z) * k));
+    }
+    return saturate((sum.x + 0.0005) / (sum.y + 0.0005));
+}
 float Occlusion(float2 uv) {     // the same as kApply in scene.cpp
     float d = DEPTH(tex2Dlod(sZ, float4(uv * cU.xy, 0, 0)).r), z = cQ.z / (cQ.w - d * cR.x);
     [branch] if (z > cQ.w * 0.98 || d < 0.5) return 1;           // the sky; the hands, which are in the near half
@@ -361,7 +366,9 @@ float Occlusion(float2 uv) {     // the same as kApply in scene.cpp
         sum += t.r * w; ws += w; m = min(m, t.g - z);
     }
     float fog = cG.y > 1 ? pow(saturate(1.0 - (cG.x - z) / cG.y), max(cG.z, 0.01)) : 0;
-    return lerp(pow(saturate(sum / ws), cR.y), 1.0, max(saturate(fog), cQ.x * saturate(m / z * 125.0 - 0.5)));
+    float ao = lerp(saturate(sum / ws), 1.0, cQ.x * saturate(m / z * 125.0 - 0.5));      // nearer than all it was made of: a plant
+    [branch] if (cQ.y > 0) ao *= Plants(uv, z);
+    return lerp(pow(ao, cR.y), 1.0, saturate(fog));
 }
 #endif
 float4 main(float2 uv0 : TEXCOORD0, float2 uv1 : TEXCOORD1) : COLOR {
@@ -848,14 +855,6 @@ struct GlowDepth {
     }
     ~GlowDepth() { if (d) o_SetRS(d, D3DRS_ZWRITEENABLE, TRUE); }
 };
-bool ScenePeopleWanted();
-int g_noPeople = 0;                                               // (tests: nobody is marked)
-static void PersonMark(IDirect3DDevice9* d) {                     // from the first of them to the last in a row
-    const bool on = s_place->person && g_mainRt && g_stage == ST_WORLD && !g_noPeople && ScenePeopleWanted(); if (on == s_marking) return;
-    if (!on) { MarkEnd(d); return; }
-    for (int i = 0; i < 9; ++i) { s_markWas[i] = 0; d->GetRenderState(kMark[i], &s_markWas[i]); if (!i && s_markWas[0]) return; }      // (a layer over them: they are marked)
-    s_marking = true; for (int i = 0; i < 9; ++i) if (s_markWas[i] != kMarkTo[i]) o_SetRS(d, kMark[i], kMarkTo[i]);
-}
 // debug: what kinds of grass are drawn (by the points of the model), and all but one of them left out
 static std::map<uint64_t, int> s_grassKinds; static bool s_grassTell = false; UINT g_grassOnly = 0; static float s_grassC3[4]; static DWORD s_grassSamp[4];
 void GrassKinds(FILE* f) { s_grassKinds.clear(); s_grassTell = true; Sleep(500); s_grassTell = false; Sleep(50); for (auto& e : s_grassKinds) fprintf(f, "  %u points %u triangles, picture %u: %d draws\n", (unsigned)(e.first >> 40), (unsigned)(e.first >> 16 & 0xffffff), (unsigned)(e.first & 0xffff), e.second); float mb; memcpy(&mb, &s_grassSamp[3], 4); fprintf(f, "  cut %.3f %.3f %.3f %.3f, beyond the edge %lu %lu (1 repeats, 3 clamps), filter %lu, size chosen %+.2f\n", s_grassC3[0], s_grassC3[1], s_grassC3[2], s_grassC3[3], s_grassSamp[0], s_grassSamp[1], s_grassSamp[2], mb); }
@@ -870,7 +869,7 @@ static HRESULT WINAPI Hk_DrawP(IDirect3DDevice9* d, D3DPRIMITIVETYPE t, UINT s, 
     if (s_list == 2) ListDraw(d, n);
     if (g_cfg.dbgRemote) AuditDraw(d, g_mainRt ? (int)g_stage : 0, s_curPs->c_str(), n);
     FxSwap fx(d);
-    PersonMark(d); WaterDraw(d);
+    WaterDraw(d);
     const GrassPs* const g = GrassShaders(d);
     const HRESULT hr = g ? GrassDraw(d, g, [&] { return o_DrawP(d, t, s, n); }) : o_DrawP(d, t, s, n);
     AfterDraw(d, {false, t, 0, 0, 0, s, n});
@@ -885,7 +884,7 @@ static HRESULT WINAPI Hk_DrawIP(IDirect3DDevice9* d, D3DPRIMITIVETYPE t, INT bv,
     if (s_list == 2) ListDraw(d, n);
     if (g_cfg.dbgRemote) AuditDraw(d, g_mainRt ? (int)g_stage : 0, s_curPs->c_str(), n);
     FxSwap fx(d);
-    PersonMark(d); WaterDraw(d); GlowDepth gd(d);
+    WaterDraw(d); GlowDepth gd(d);
     const GrassPs* const g = GrassShaders(d);
     const HRESULT hr = g ? GrassDraw(d, g, [&] { return o_DrawIP(d, t, bv, mv, nv, s, n); }) : o_DrawIP(d, t, bv, mv, nv, s, n);
     AfterDraw(d, {true, t, bv, mv, nv, s, n});
@@ -894,7 +893,7 @@ static HRESULT WINAPI Hk_DrawIP(IDirect3DDevice9* d, D3DPRIMITIVETYPE t, INT bv,
 static HRESULT WINAPI Hk_DrawPUP(IDirect3DDevice9* d, D3DPRIMITIVETYPE t, UINT n, const void* v, UINT st) {
     if (g_modDraw) return o_DrawPUP(d, t, n, v, st);
     if (s_list == 2) ListDraw(d, n);
-    PersonMark(d); FxSwap fx(d);
+    FxSwap fx(d);
     return o_DrawPUP(d, t, n, v, st);
 }
 void ButtonsInstall(IDirect3DDevice9* dev);

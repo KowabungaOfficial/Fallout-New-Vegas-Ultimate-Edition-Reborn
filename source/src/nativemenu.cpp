@@ -76,7 +76,6 @@ static void Build() {
     OnOff("Tree Shadows", PG_SHADOWS, I(canopy), true);
     Add("Ambient Occlusion", PG_SHADOWS, I(ao), false, three, {"Off", "Medium", "High"});
     Steps("Occlusion Strength", PG_SHADOWS, F(aoStrength), 0.25f, 2.f, 0.25f, "%.0f%%", 100);
-    Add("Contact Shadows", PG_SHADOWS, I(contact), false, three, {"Off", "Short", "Long"});
     // Effects
     OnOff("Motion Blur", PG_EFFECTS, I(motionBlur)); OnOff("Depth of Field", PG_EFFECTS, I(dof)); OnOff("Radial Blur", PG_EFFECTS, I(radialBlur)); OnOff("Gaussian Blur", PG_EFFECTS, I(drinkBlur)); OnOff("Bloom", PG_EFFECTS, I(bloom));
     { std::vector<float> v; std::vector<const char*> n; for (int i = 0; i <= 10; ++i) { v.push_back(i * 0.1f); n.push_back(i ? Text("%.0f%%", i * 10) : "Off"); }

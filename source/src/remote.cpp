@@ -507,7 +507,6 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "crop") { std::string n; is >> n >> g_crop[0] >> g_crop[1] >> g_crop[2] >> g_crop[3]; snprintf(g_shotName, sizeof(g_shotName), "%s", n.c_str()); Shot(f, 2); }
     else if (c == "battle") { void BattleTest(FILE*, float, uint32_t, const std::string&); float m = 5; uint32_t sd = 1; std::string k; is >> m >> sd >> k; BattleTest(f, m, sd, k); }
     else if (c == "far") { void FarTest(FILE*, float, uint32_t); float m = 2; uint32_t sd = 1; is >> m >> sd; FarTest(f, m, sd); }
-    else if (c == "nopeople") { extern int g_noPeople; is >> g_noPeople; }
     else if (c == "ownerwait") { extern int g_ownerWait; is >> g_ownerWait; }
     else if (c == "npcparts") { void PartsTest(FILE*, uint32_t, uint32_t); std::string a, b; is >> a >> b; PartsTest(f, strtoul(a.c_str(), nullptr, 16), strtoul(b.c_str(), nullptr, 16)); }
     else if (c == "leapme") { void LeapMe(FILE*, uint32_t, int, float); std::string a; int n = 2; float d = 260; is >> a >> n >> d; LeapMe(f, strtoul(a.c_str(), nullptr, 16), n, d); }
@@ -568,6 +567,7 @@ static void Run(FILE* f, const std::string& given) {
                 fprintf(f, "%s %u: %s cb %08X flags %X", base == 0x11DAB88u ? "option" : "user", i, nm, o[2], o[3]); if (base != 0x11DAB88u) fprintf(f, " type %d value %d default %d w %d count %d onSelect %08X", (int)o[4], (int)o[5], (int)o[6], (int)o[7], (int)o[8], o[11]); fprintf(f, "\n"); }
         }
     } else if (c == "order") { extern int g_orderSay; is >> g_orderSay;
+    } else if (c == "planttune") { extern float g_plantTune[4]; is >> g_plantTune[0] >> g_plantTune[1] >> g_plantTune[2] >> g_plantTune[3];
     } else if (c == "aoold") { extern int g_aoOld; is >> g_aoOld;
     } else if (c == "latesolid") { extern int g_lateSolid, g_worldAgain; fprintf(f, "solid things drawn after the first plant: %d; world drawn anew: %d\n", g_lateSolid, g_worldAgain); g_lateSolid = g_worldAgain = 0;
     } else if (c == "aoshow") { extern int g_aoShow; is >> g_aoShow; }
@@ -585,7 +585,7 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "wheel") { int z = -120; is >> z; s_mz += z; Sleep(60); }
     else if (c == "con") { std::string r; std::getline(is, r); while (!r.empty() && r[0] == ' ') r.erase(0, 1); EnterCriticalSection(&s_cs); s_console.push_back(r); s_said.clear(); LeaveCriticalSection(&s_cs); Sleep(120); EnterCriticalSection(&s_cs); if (!s_said.empty()) fprintf(f, "%s", s_said.c_str()); s_said.clear(); LeaveCriticalSection(&s_cs); }
     else if (c == "q") { std::string r; std::getline(is, r); while (!r.empty() && r[0] == ' ') r.erase(0, 1); EnterCriticalSection(&s_cs); s_console.push_back(r); LeaveCriticalSection(&s_cs); Sleep(15); }      // like con, without waiting
-    else if (c == "sun") { extern int g_sunLog; g_sunLog = 1; extern float g_sunLight[3]; fprintf(f, "light from everywhere %.3f, sun %.3f, ratio used %.2f\n", g_sunLight[0], g_sunLight[1], g_sunLight[2]); }
+    else if (c == "sun") { extern int g_sunLog; g_sunLog = 1; }
     else if (c == "frames") {       // frames <ms> [turning speed] [degrees up]: how even the pictures come, standing or turning round
         int ms = 5000; float z = 0, x = 0; is >> ms >> z >> x; const float wz = s_turnZ, wx = s_turnX; if (z != 0 || x != 0) { s_turnZ = z; s_turnX = x; }
         g_frameTimes.clear(); g_frameTimes.reserve(200000); g_frameNote = true; Sleep(ms); g_frameNote = false; Sleep(50); s_turnZ = wz; s_turnX = wx;

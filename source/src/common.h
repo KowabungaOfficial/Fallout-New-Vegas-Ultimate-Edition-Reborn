@@ -71,7 +71,6 @@ struct Settings {
     int   canopy      = 1;     // the trees' shadows on the ground
     int   ao          = 2;     // ambient occlusion: 0 off, 1 medium, 2 high
     float aoStrength  = 1.f;
-    int   contact     = 1;     // the sun's shadows of what is near: 0 off, 1 short, 2 long
     int   selfShadow  = 1;     // people's shadows fall on themselves
     // the game's effects
     int   motionBlur = 1, dof = 1, bloom = 1, sunbeams = 0, heat = 1, radialBlur = 1, drinkBlur = 1, colorGrade = 1, eyeAdapt = 1, fog = 1, fogIndoors = 1, tint = 1, sunGlare = 1, screenBlood = 1;
