@@ -410,6 +410,8 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "blurs") { extern int g_blurSeen[4], g_blurCut[4]; fprintf(f, "frames with effects: other %d, hits %d (%d without blur), drinks %d (%d), VATS %d (%d)\n", g_blurSeen[0], g_blurSeen[1], g_blurCut[1], g_blurSeen[2], g_blurCut[2], g_blurSeen[3], g_blurCut[3]); memset(g_blurSeen, 0, 16); memset(g_blurCut, 0, 16); }
     else if (c == "texaudit") { void AuditTextures(FILE*); AuditTextures(f); }
     else if (c == "samplers") { void AuditSamplers(FILE*); AuditSamplers(f); }
+    else if (c == "kinds") { void GrassKinds(FILE*); GrassKinds(f); }
+    else if (c == "onlygrass") { extern UINT g_grassOnly; is >> g_grassOnly; }
     else if (c == "drawn") { void AuditDrawn(FILE*); AuditDrawn(f); }
     else if (c == "dumpcfg") { void AuditSettings(FILE*); AuditSettings(f); }
     else if (c == "poke") { std::string a; float v = 0; is >> a >> v; const uint32_t p = strtoul(a.c_str(), nullptr, 16); if (p > 0x400000 && p < 0x1280000) { DWORD o; VirtualProtect((void*)(uintptr_t)p, 4, PAGE_READWRITE, &o); *(float*)(uintptr_t)p = v; } }
@@ -467,6 +469,7 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "voices") { int SoundVoices(); fprintf(f, "voices opened: %d\n", SoundVoices()); }
     else if (c == "sample") { int ms = 2000; is >> ms; void PerfSample(int); PerfSample(ms); }
     else if (c == "note") { std::string r; std::getline(is, r); Note(r.c_str()); }
+    else if (c == "say") { std::string r; std::getline(is, r); MenuNote(r.c_str(), 6000); }      // one of the mod's messages
     else if (c == "env") { std::string k, v; is >> k >> v; SetEnvironmentVariableA(k.c_str(), v.empty() ? nullptr : v.c_str()); }
     else if (c == "saverestart") { void SaveAndRestart(); SaveAndRestart(); }
     else if (c == "still") { extern int g_stillLog; is >> g_stillLog; Sleep(300); }
@@ -668,6 +671,7 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "loops") { void LoopsReport(FILE*); extern bool g_dbgOldLoops; int v = -1; is >> v; if (v >= 0) g_dbgOldLoops = !v; LoopsReport(f); }     // loops 0: animations loaded from now on stay as they are in the files
     else if (c == "mapsize") { void LocalMapSize(); extern int g_dbgMap; is >> g_dbgMap; LocalMapSize(); }     // the local map's pictures from now on (0: as set for the screen)
     else if (c == "taarate") { extern int g_taaRate; is >> g_taaRate; }
+    else if (c == "rims") { extern int g_rimOff, g_rimDraws; is >> g_rimOff; g_rimDraws = 0; Sleep(1000); fprintf(f, "grass drawn with rims in a second: %d\n", g_rimDraws); }      // 0 even edges, 1 as the game cuts, 2 without the rims
     else if (c == "cutoff") { extern int g_cutOff; is >> g_cutOff; }
     else if (c == "cuts") { extern int g_cutDraws; g_cutDraws = 0; Sleep(1000); fprintf(f, "draws with clean edges in a second: %d\n", g_cutDraws); }
     else if (c == "glowoff") { extern int g_glowOff; is >> g_glowOff; }      // 1 the Pip-Boy's glow as the game draws it

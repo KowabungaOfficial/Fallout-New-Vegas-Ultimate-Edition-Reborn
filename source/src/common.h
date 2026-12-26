@@ -17,8 +17,8 @@
 #include <vector>
 
 #define NVR_NAME    "Fallout New Vegas Ultimate Edition Reborn"
-#define NVR_VERSION "1.02"
-#define NVR_VERSION_W L"1.02"
+#define NVR_VERSION "1.04"
+#define NVR_VERSION_W L"1.04"
 
 // ---------------------------------------------------------------- logging
 void Log(const char* fmt, ...);

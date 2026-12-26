@@ -1,4 +1,4 @@
-Fallout New Vegas Ultimate Edition Reborn 1.02
+Fallout New Vegas Ultimate Edition Reborn 1.04
 ==============================================
 
 Modern PC fixes and options for Fallout: New Vegas (GOG, Ultimate Edition,
@@ -33,7 +33,7 @@ there is a newer version
 (github.com/KowabungaOfficial/Fallout-New-Vegas-Ultimate-Edition-Reborn).
 Nothing else is sent. When there is one, the main menu asks once:
 
-  Update Available (1.02 -> 1.03)
+  Update Available (1.04 -> 1.05)
   Would you like to download and install the latest update?
   [Yes]  [No]  [Never Show Again]
 
@@ -99,9 +99,17 @@ Picture
   - The MSAA the launcher had: 2x, 4x and 8x, with its options for
     transparency (leaves, hair, fences) and water. Ambient occlusion works
     with it on AMD's cards and with Vulkan
-  - The game's own textures at their full size, nothing left out and nothing
-    scaled up, all with the 16x filter: distant land, distant trees and grass
-    had to do without it
+  - The game's own textures at their full size, nothing left out, all with the
+    16x filter: distant land, distant trees and grass had to do without it.
+    None is scaled up but the pictures that grass, leaves and twigs are cut out
+    of (see Grass)
+  - Grass: its blades are one to three dots wide in the game's pictures and
+    looked like strings of lumps close up. The mod draws them anew on a grid
+    four times as fine (leaves and twigs: twice), from the game's own pictures
+    alone, no AI and no other textures. Their edges are even in every single
+    picture, with every kind of anti-aliasing but MSAA. It is done once, when a
+    picture is first needed, and kept in FalloutNVReborn\cache (about 60 MB,
+    may be deleted). fixGrass=0 in FalloutNVReborn.ini turns it off
   - Further objects, people, items, land, trees, grass and lights than the
     game's Ultra. At Maximum everything the engine has loaded is drawn, at any
     distance. Land and grass show a change after a few steps
@@ -187,6 +195,8 @@ Fixes
     at their tips; holes in metal, fences and litter had black rims. Both are
     put right in memory while the game reads the pictures (fixGrass=0,
     fixEdges=0 in FalloutNVReborn.ini turn them off)
+  - Light rims around blades of grass: the game's pictures are a third brighter
+    there. Each blade has its own color to its edge now
   - The calendar lost time at high frame rates: at 240 FPS the days pass a
     third too fast from day 8 and stand still from day 32, at 60 FPS from day
     128. It is exact now at every rate, and so are the clocks of the world's

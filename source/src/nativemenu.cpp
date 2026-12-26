@@ -169,13 +169,33 @@ static void __fastcall Hk_LoadingMade(uint8_t* m, void* e, void* place) {
     if (fabsf(w - pic) > 8.f) for (int id : {32, 33}) if (void* t = *(void**)(m + 0x28 + id * 4)) { Trait(t, "width", pic); Trait(t, "x", (w - pic) * 0.5f); }
     o_LoadingMade(m, e, place);
 }
+static float TraitOf(void* tile, int id) { return tile ? ((float (__fastcall*)(void*, void*, int))0xa011b0)(tile, nullptr, id) : 0.f; }
+static int TraitId(const char* n) { return ((int (__cdecl*)(const char*, int))0xa00940)(n, -1); }
+struct Link { Link* next; Link* prev; void* tile; };              // a menu part's children: a list at +4; its name at +0x20
+template <class F> static void Children(void* t, F f) { if (t) for (Link* k = *(Link**)((uint8_t*)t + 4); k; k = k->next) if (k->tile) f(k->tile); }
+static void* Child(void* t, const char* name) { void* r = nullptr; Children(t, [&](void* c) { const char* n = *(const char**)((uint8_t*)c + 0x20); if (n && !strcmp(n, name)) r = c; }); return r; }
 static void* Part(int id) { uint8_t* m = Menu(); return m ? *(void**)(m + 0x28 + id * 4) : nullptr; }
+// How far the arrows stand from the middle of a value (room for the longest one), and how wide the list of pages is (the same
+// room before the longest name as after it; the letters bring a little of their own).
+float GameTextWidth(int font, const char* t);
+static float s_arrows = 108.f, s_listWide = 173.f;
+// How wide the mod's pages are: on a narrow screen (4:3) as wide as the game's own, or they would reach into the list of pages.
+static float PageWide() { const float w = 960.f * g_aspect; return (w + 640.f) * 0.5f + 5.f <= w - 169.f - s_listWide ? 640.f : 575.f; }
+template <class F> static void Rows(F f) { Children(Part(2), f); }
 static void (__fastcall* o_FillPage)(void*, void*, uint32_t);
 static void __fastcall Hk_FillPage(void* m, void* e, uint32_t page) {
     const bool ours = page >= PG_GRAPHICS;
-    Trait(Part(2), "width", ours ? 640.f : 575.f); Trait(Part(2), "_number_of_visible_items", ours ? 12.f : 9.f);
+    Trait(Part(2), "width", ours ? PageWide() : 575.f); Trait(Part(2), "_number_of_visible_items", ours ? std::min(12.f, floorf((940.f - TraitOf(Part(2), TraitId("y"))) / 52.f)) : 9.f);     // as many rows as the screen has room for (the pause menu begins lower)
     o_FillPage(m, e, page);
-    if (ours) Trait(*(void**)((uint8_t*)m + 4), "_center_x", 495.f);  // where the values stand
+    void* menu = *(void**)((uint8_t*)m + 4);
+    if (ours) { Trait(menu, "_center_x", PageWide() - 73.f - s_arrows); return; }                  // where the values stand: the right arrow ends as far inside the box as the names begin
+    // On the game's own pages the words (On, Off, colors) stand 10 to the right of the sliders' middle: under each other they line up.
+    const float mid = TraitOf(menu, TraitId("_center_x")); bool sliders = false;
+    Rows([&](void* row) { if (void* s = Child(row, "lb_meter_hotrect")) sliders = sliders || TraitOf(s, TraitId("visible")) != 0; });
+    if (sliders && mid > 0) Rows([&](void* row) {
+        if (void* v = Child(row, "lb_toggle_value")) Trait(v, "_x", mid);
+        else if (void* s = Child(row, "lb_meter_hotrect")) if (TraitOf(s, TraitId("visible")) == 0) Trait(row, "user3", 15.f);     // "Action Mapping": its arrow under the sliders' arrows
+    });
 }
 static void ShowPage(int page) {
     uint8_t* m = Menu(); if (!m) return;
@@ -184,15 +204,12 @@ static void ShowPage(int page) {
     Hk_FillPage(m, nullptr, page);
 }
 static void (__fastcall* o_MenuMade)(void*, void*, uint32_t, uint32_t);
-static float TraitOf(void* tile, int id) { return tile ? ((float (__fastcall*)(void*, void*, int))0xa011b0)(tile, nullptr, id) : 0.f; }
-// The last names of the list come down to where "Defaults" and "Back" are, which are longer with a controller's buttons:
-// the list stands a little further to the left.
 static float s_pause = 1.3333f;
+static void LineUp();
 static void __fastcall Hk_MenuMade(void* m, void* e, uint32_t a, uint32_t b) {
     s_pause = std::max(1.3333f, g_aspect * 0.75f);                 // the pause menu's film picture reaches the edges of wider screens too
     Trait(Part(1), "_number_of_visible_items", 12.f); o_MenuMade(m, e, a, b);
-    static const int x = ((int (__cdecl*)(const char*, int))0xa00940)("x", -1);
-    const float now = TraitOf(Part(1), x); if (now > 40.f) Trait(Part(1), "x", now - 24.f);
+    Trait(Part(1), "width", s_listWide); LineUp();
 }
 template <int P> static void __cdecl Open() { ShowPage(P); }
 bool MenuPage(int p) { if (!Menu()) return false; ShowPage(p); return true; }      // (tests)
@@ -276,15 +293,43 @@ static void __cdecl Hk_BuildLists() {
     static const struct { const char* n; void (__cdecl* f)(); } kPages[] = {{"Graphics", &Open<PG_GRAPHICS>}, {"Detail", &Open<PG_DETAIL>}, {"Shadows", &Open<PG_SHADOWS>}, {"Effects", &Open<PG_EFFECTS>},
         {"Picture", &Open<PG_PICTURE>}, {"Camera", &Open<PG_CAMERA>}, {"Controller", &Open<PG_PAD>}, {"Extras", &Open<PG_PLAY>}};
     for (auto& p : kPages) { Option* o = (Option*)Alloc(sizeof(Option)); if (!o) return; *o = {(void*)0x1076ee0, p.n, p.f, 4}; Append(0x11dab88, o); }
+    {   // the room for the longest value and for the longest page's name
+        float value = 0, name = 0; Option** l = At<Option**>(0x11dab8c); const int nl = At<int>(0x11dab90);
+        for (auto& d : s_defs) for (const char* n : d.n) value = std::max(value, GameTextWidth(7, n));
+        for (int i = 0; i < nl; ++i) if (l[i] && l[i]->page == 4 && l[i]->name) name = std::max(name, GameTextWidth(7, l[i]->name));
+        if (value > 40 && value < 300) s_arrows = ceilf(value * 0.5f) + 9.f;
+        if (name > 40 && name < 400) s_listWide = std::max(155.f, ceilf(name) + 36.f);
+        Log("Settings menu: longest value %.0f, arrows %.0f; longest page %.0f, list %.0f", value, s_arrows, name, s_listWide);
+    }
     for (size_t i = 0; i < s_defs.size(); ++i) {
         const Def& d = s_defs[i];
         UserOption* o = (UserOption*)Alloc(sizeof(UserOption)); if (!o) return;
-        ((void* (__cdecl*)(void*, const char*, void*, int, int, int, int, ...))0x7d6350)(o, d.name, (void*)&Changed, d.page, d.v.size() <= 3 ? 0 : 1, 0, d.page >= PG_GRAPHICS ? 0x5a : 0x37);
+        ((void* (__cdecl*)(void*, const char*, void*, int, int, int, int, ...))0x7d6350)(o, d.name, (void*)&Changed, d.page, d.v.size() <= 3 ? 0 : 1, 0, d.page >= PG_GRAPHICS ? (int)s_arrows : 45);
         o->count = (int)d.v.size();                                // the names after the constructor: it takes them one by one
         o->names = (const char**)Alloc(4 * o->count); if (!o->names) { o->count = 0; continue; }
         for (int k = 0; k < o->count; ++k) o->names[k] = d.n[k];
         s_live.push_back({o, (int)i}); Append(0x11dab50, o);
     }
+}
+// "Defaults" and "Back" stand on the rows of the list of pages, which now reaches down beside them, and end where the names of
+// the menu's own column end. With a controller its button pictures stand there, and the words to the left of them.
+static void LineUp() {
+    auto named = [](void* t, const char* n) { const char* is = t ? *(const char**)((uint8_t*)t + 0x20) : nullptr; return is && !strcmp(is, n); };
+    void *col = Part(0), *list = Part(1), *def = Part(4), *back = Part(5);
+    if (!named(col, "main_container") || !named(list, "settings_container") || !named(def, "main_defaults_button") || !named(back, "main_back_button")) return;
+    static const int X = TraitId("x"), Y = TraitId("y"), W = TraitId("width"), X_ = TraitId("_x"), Y_ = TraitId("_y"), V = TraitId("visible");
+    auto put = [](void* t, const char* n, int id, float v) { if (fabsf(TraitOf(t, id) - v) > 0.1f) Trait(t, n, v); };
+    // The list of pages stands a little further to the left than the game has it, away from "Defaults" and "Back"; on a narrow
+    // screen as far to the right as the page beside it needs, up to the menu's own column.
+    const float edge = TraitOf(col, X) + TraitOf(col, W), page = (960.f * g_aspect + PageWide()) * 0.5f + 5.f;
+    if (edge < 400) return;
+    put(list, "x", X, std::max(edge - 249.f - s_listWide, std::min(page, edge - 139.f - s_listWide)));
+    const float top = TraitOf(list, Y) + 10.f, row = 48.f, own = 890.f;                 // the first name's height; the rows; where the game writes "Back"
+    if (top < 100 || top > 700) return;
+    const float y = top + row * floorf((own - top) / row + 0.5f) - 12.f;                // (the word begins 12 below its button's edge)
+    put(back, "_y", Y_, y); put(def, "_y", Y_, y - row);
+    const bool pictures = TraitOf(Child(back, "xbox_button"), V) != 0;                  // a controller's: as far to the left as the game goes for them
+    put(def, "_x", X_, edge - (pictures ? 50.f : 6.f));
 }
 // Esc goes back in the main menu's Settings too (the game only takes a click on "Back" there).
 static int s_calm = 0;
@@ -295,6 +340,7 @@ void NativeMenuFrame() {
     if (now && !was) { uint8_t* m = Menu(); if (m && !InGameNow() && !((bool (__cdecl*)(int, int))0x702680)(0x3e9, 0)) Hk_Back(); }
     was = now;
     SaveChanges();
+    if (Menu()) LineUp();
     // the title cards before the main menu: on to the last one, as a key press does
     static int cards = 0; uint8_t* load = At<uint8_t*>(0x11da0c0);
     static int& calm = s_calm; calm = Menu() && !InGameNow() && (!load || !At<uint8_t>(0x11a0294)) ? calm + 1 : 0;       // the main menu is there and waits
