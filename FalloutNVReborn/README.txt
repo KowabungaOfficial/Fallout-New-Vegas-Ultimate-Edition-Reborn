@@ -107,8 +107,8 @@ Picture
     looked like strings of lumps close up. The mod draws them anew on a grid
     four times as fine (leaves and twigs: twice), from the game's own pictures
     alone, no AI and no other textures. Their edges are even in every single
-    picture, with every kind of anti-aliasing but MSAA. It is done once, when a
-    picture is first needed, and kept in FalloutNVReborn\cache (about 60 MB,
+    picture, with every kind of anti-aliasing. It is done once, when a picture
+    is first needed, and kept in FalloutNVReborn\cache (about 60 MB,
     may be deleted). fixGrass=0 in FalloutNVReborn.ini turns it off
   - Further objects, people, items, land, trees, grass and lights than the
     game's Ultra. At Maximum everything the engine has loaded is drawn, at any
@@ -121,8 +121,10 @@ Picture
     with self-shadows and shadows of tree tops. On Radeon cards they get the
     32-bit shadow map the engine gave to GeForce cards only
   - Ambient occlusion (new to this game)
-  - Contact shadows (Shadows page, new to this game): by day, grass, stones,
+  - Contact shadows (Shadows page, new to this game): by day, stones,
     poles and walls throw small shadows on what is right next to them
+  - Plants take no part in these two: grass, bushes, yuccas and leaves neither
+    throw such shadows nor get any
   - Overall Look: one switch between the game's original look and the mod's
 
 Menus
@@ -222,11 +224,14 @@ Fixes
     he is in the air, and let the shadows of small animals reach 80 units, less
     than they leap. All three are put right, for everyone who leaps, flies or
     is thrown
-  - Contact shadows leave people and animals out: on the back of the neck, on
-    arms and shoulders they made dark patches with corners that jumped with
-    every step
+  - People and animals throw contact shadows but get none: on the back of the
+    neck, on arms and shoulders they made dark patches with corners that
+    jumped with every step. They keep their ambient occlusion
   - Ambient occlusion and contact shadows were missing with MSAA in third
     person
+  - Whenever the game saved, one picture flashed without ambient occlusion,
+    contact shadows and sunbeams: the game draws the world twice for it, and
+    they went onto the first
   - The colors of noon came at one stroke at sunrise, were gone at noon and
     back at sunset: the two halves of the day had changed places. The sun's
     glare had the picture of the sun itself

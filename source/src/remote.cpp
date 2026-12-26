@@ -303,6 +303,7 @@ void RemoteGameTick() {
     if (!l.empty()) Log("Console: %s -> %d", l.c_str(), ConsoleRun(l.c_str()));
 }
 // film <name> <pictures> <a second>: what the screen shows, 1280 wide, each picture the same step of the game's time later (raw 4:2:0)
+void RemoteConsole(const std::string& s);
 static struct { FILE* f; volatile int left; int w, h; } s_film = {};
 static void FilmFrame(IDirect3DDevice9* dev) {
     if (s_film.left <= 0 || !s_film.f) return;
@@ -495,7 +496,8 @@ static void Run(FILE* f, const std::string& given) {
     else if (c == "film") {
         std::string n; int k = 150; float fps = 30; is >> n >> k >> fps; extern volatile float g_dbgStep;
         FILE* o = _wfopen((g_modDir + L"film_" + std::wstring(n.begin(), n.end()) + L".yuv").c_str(), L"wb"); if (!o) return; setvbuf(o, nullptr, _IOFBF, 1 << 20);
-        g_dbgStep = 1.f / fps; Sleep(100); s_film.w = 0; s_film.f = o; s_film.left = k; for (int i = 0; i < 2400 && s_film.left > 0; ++i) Sleep(50);
+        g_dbgStep = 1.f / fps; Sleep(100); s_film.w = 0; s_film.f = o; std::string say; std::getline(is, say); s_film.left = k; for (int i = 0; i < 6000 && s_film.left > 0; ++i) { if (!say.empty() && s_film.left < k / 2) { RemoteConsole(say.c_str() + 1); say.clear(); } Sleep(20); }      // (what follows goes to the console half way through)
+       
         s_film.left = 0; Sleep(60); s_film.f = nullptr; fclose(o); g_dbgStep = 0.f; fprintf(f, "%dx%d\n", s_film.w, s_film.h);
     }
     else if (c == "chain") { if (FILE* a = _wfopen((g_modDir + L"FalloutNVReborn.log").c_str(), L"rb")) { if (FILE* b = _wfopen((g_modDir + L"log-all.txt").c_str(), L"ab")) { char t[4096]; size_t n; while ((n = fread(t, 1, sizeof t, a)) > 0) fwrite(t, 1, n, b); fclose(b); } fclose(a); } std::string n; is >> n; wchar_t w[64]; MultiByteToWideChar(CP_ACP, 0, n.c_str(), -1, w, 64); if (MoveFileExW((g_modDir + w).c_str(), (g_modDir + L"cmd.txt").c_str(), MOVEFILE_REPLACE_EXISTING)) RestartGame(); else fprintf(f, "no such file\n"); }
@@ -565,6 +567,9 @@ static void Run(FILE* f, const std::string& given) {
                 char nm[64] = "?"; if (!ReadMem(o[1], nm, 60)) strcpy(nm, "?"); nm[60] = 0;
                 fprintf(f, "%s %u: %s cb %08X flags %X", base == 0x11DAB88u ? "option" : "user", i, nm, o[2], o[3]); if (base != 0x11DAB88u) fprintf(f, " type %d value %d default %d w %d count %d onSelect %08X", (int)o[4], (int)o[5], (int)o[6], (int)o[7], (int)o[8], o[11]); fprintf(f, "\n"); }
         }
+    } else if (c == "order") { extern int g_orderSay; is >> g_orderSay;
+    } else if (c == "aoold") { extern int g_aoOld; is >> g_aoOld;
+    } else if (c == "latesolid") { extern int g_lateSolid, g_worldAgain; fprintf(f, "solid things drawn after the first plant: %d; world drawn anew: %d\n", g_lateSolid, g_worldAgain); g_lateSolid = g_worldAgain = 0;
     } else if (c == "aoshow") { extern int g_aoShow; is >> g_aoShow; }
     else if (c == "motion") { extern int g_motionStat[4]; memset(g_motionStat, 0, sizeof g_motionStat); Sleep(500); fprintf(f, "seen %d drawn %d new %d still %d\n", g_motionStat[0], g_motionStat[1], g_motionStat[2], g_motionStat[3]); }
     else if (c == "sdlpad") { is >> g_sdlTest; Sleep(300); fprintf(f, "%s", InputDescribePads().c_str()); }

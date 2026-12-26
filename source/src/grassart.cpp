@@ -216,7 +216,7 @@ bool Whole(const uint8_t* dds, UINT n, bool dxt5, float ref, int s, std::vector<
         }
         const int bw = std::max(1, (lw + 3) / 4), bh = std::max(1, (lh + 3) / 4);
         auto block = [&](int y) { for (int x = 0; x < bw; ++x) {
-            float al[16], co[16][3]; for (int i = 0; i < 16; ++i) { const size_t o = (size_t)std::min(lh - 1, y * 4 + i / 4) * lw + std::min(lw - 1, x * 4 + i % 4); if (fine) { al[i] = Solid((half[3][o] / 255.f - by) * .8f, ref); for (int e = 0; e < 3; ++e) co[i][e] = half[e][o] / 255.f; } else { al[i] = Solid(A.a.empty() ? z[3][o] - .5f : A.a[o], ref); if (l > whole && al[i] < ref) { const float v = al[i] / ref; al[i] = ref * v * v * sqrtf(v); } for (int e = 0; e < 3; ++e) co[i][e] = z[e][o]; } if (bare(x * 4 + i % 4, y * 4 + i / 4, lw, lh)) al[i] = 0; }
+            float al[16], co[16][3]; for (int i = 0; i < 16; ++i) { const size_t o = (size_t)std::min(lh - 1, y * 4 + i / 4) * lw + std::min(lw - 1, x * 4 + i % 4); if (fine) { const float v = half[3][o] / 255.f; al[i] = v < by ? ref * v / by : Solid((v - by) * .8f, ref); for (int e = 0; e < 3; ++e) co[i][e] = half[e][o] / 255.f; } else { al[i] = Solid(A.a.empty() ? z[3][o] - .5f : A.a[o], ref); if (l > whole && al[i] < ref) { const float v = al[i] / ref; al[i] = ref * v * v * sqrtf(v); } for (int e = 0; e < 3; ++e) co[i][e] = z[e][o]; } if (bare(x * 4 + i % 4, y * 4 + i / 4, lw, lh)) al[i] = 0; }
             uint8_t* b = out.data() + off + ((size_t)y * bw + x) * 16; WriteAlpha(b, true, al, 4); WriteColor(b + 8, co); } };
         if (bh > 16) Each(bh, block); else for (int y = 0; y < bh; ++y) block(y);
         off += (size_t)bw * bh * 16;
@@ -251,7 +251,7 @@ HRESULT WINAPI Hk_From(void* dev, LPCVOID d, UINT n, void** t) {
     static std::mutex mx; static std::map<uint32_t, bool> failed; uint32_t key = 2166136261u ^ n; const UINT step = std::max(1u, n / 4096); for (UINT i = 0; i < n; i += step) key = (key ^ b[i]) * 16777619u;
     key = (key ^ (uint32_t)lrintf(ref * 255)) * 16777619u;
     std::lock_guard<std::mutex> l(mx); if (failed.count(key)) return o_From(dev, d, n, t);
-    wchar_t name[40]; swprintf(name, 40, L"cache\\grass6-%08x.dds", key); const std::wstring file = g_modDir + name;
+    wchar_t name[40]; swprintf(name, 40, L"cache\\grass7-%08x.dds", key); const std::wstring file = g_modDir + name;
     std::vector<uint8_t> o;
     try {
         const int big = std::max(w, h), s = Has(s_path, "\\grass\\") && big <= 1024 ? 4 : big <= 2048 ? 2 : 1;          // (you walk through grass; the address space has 4 GB)
@@ -275,7 +275,7 @@ HRESULT WINAPI Hk_From(void* dev, LPCVOID d, UINT n, void** t) {
 const char* TexturePath() { return s_path; }
 void GrassArtInstall() {
     // what another version of the mod kept is of no use any more
-    WIN32_FIND_DATAW fd; if (HANDLE f = FindFirstFileW((g_modDir + L"cache\\grass*.dds*").c_str(), &fd); f != INVALID_HANDLE_VALUE) { do if (_wcsnicmp(fd.cFileName, L"grass6-", 7) || wcsstr(fd.cFileName, L".part")) DeleteFileW((g_modDir + L"cache\\" + fd.cFileName).c_str()); while (FindNextFileW(f, &fd)); FindClose(f); }
+    WIN32_FIND_DATAW fd; if (HANDLE f = FindFirstFileW((g_modDir + L"cache\\grass*.dds*").c_str(), &fd); f != INVALID_HANDLE_VALUE) { do if (_wcsnicmp(fd.cFileName, L"grass7-", 7) || wcsstr(fd.cFileName, L".part")) DeleteFileW((g_modDir + L"cache\\" + fd.cFileName).c_str()); while (FindNextFileW(f, &fd)); FindClose(f); }
     GameCodeHook((void*)0xe68a80, (void*)&Hk_Load, (void**)&o_Load, "textures");
     IatHook(GetModuleHandleW(nullptr), "d3dx9_38.dll", "D3DXCreateTextureFromFileInMemory", (void*)&Hk_From, (void**)&o_From);
 }
